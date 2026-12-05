@@ -1,0 +1,2 @@
+Maintenance.
+• JMRTD reading library updated (0.8.9)

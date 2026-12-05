@@ -20,7 +20,7 @@ The licenses were verified on 2026-09-25 **on the artifacts themselves**, never 
 
 | Artifact | Version | License | Role | F-Droid |
 |---|---|---|---|---|
-| `org.jmrtd:jmrtd` | 0.8.8 | LGPL 2.1 or later (POM: “LGPL” without version; source headers: “version 2.1 of the License, or (at your option) any later version”) | PACE, BAC, secure messaging, LDS parsing (EF.COM, SOD, DG), CA, AA | yes, Maven Central, pure Java |
+| `org.jmrtd:jmrtd` | 0.8.9 | LGPL 2.1 or later (POM: “LGPL” without version; source headers: “version 2.1 of the License, or (at your option) any later version”) | PACE, BAC, secure messaging, LDS parsing (EF.COM, SOD, DG), CA, AA | yes, Maven Central, pure Java. 0.8.8 → 0.8.9 (2026-11-07, first Dependabot PR, #2): source jars compared, the only code change is `ReadBinaryAPDUSender.sendSelectMF` (SELECT MF without the `3F00` data field), a method Sceau never calls; the POM only raises the declared BouncyCastle versions to 1.86, the one Sceau already uses; license unchanged |
 | `net.sf.scuba:scuba-smartcards` | 0.0.21 | LGPL 2.1 or later (same) | APDU abstraction (`CardService`) used by JMRTD | yes, pure Java |
 | `org.bouncycastle:bcprov-jdk18on` | 1.86 | Bouncy Castle License (POM), MIT text (`META-INF/LICENSE.md` in the jar) | JCA provider: RSA, RSA-PSS, ECDSA, Brainpool curves, DH/ECDH, hashes | yes, pure Java |
 | `org.bouncycastle:bcpkix-jdk18on` | 1.86 | Bouncy Castle License (MIT) | X.509, CMS (SOD, Master Lists), chain building | yes, pure Java |
