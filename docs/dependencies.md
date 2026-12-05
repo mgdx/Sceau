@@ -26,7 +26,7 @@ The licenses were verified on 2026-09-25 **on the artifacts themselves**, never 
 | `org.bouncycastle:bcpkix-jdk18on` | 1.86 | Bouncy Castle License (MIT) | X.509, CMS (SOD, Master Lists), chain building | yes, pure Java |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | 1.11.0 | Apache 2.0 | `suspend fun readAndVerify`, execution on `Dispatchers.IO` | yes |
 
-SPEC §3 and `CLAUDE.md` gave JMRTD and SCUBA as “LGPL 3”: the artifact states LGPL 2.1 or any later version. The conclusion does not change: the “or later” clause allows using them under LGPL 3, compatible with Sceau's license (GPL-3.0-only).
+SPEC §3 and `AGENTS.md` gave JMRTD and SCUBA as “LGPL 3”: the artifact states LGPL 2.1 or any later version. The conclusion does not change: the “or later” clause allows using them under LGPL 3, compatible with Sceau's license (GPL-3.0-only).
 
 Only the BouncyCastle `jdk18on` artifacts are allowed: the `jdk15on` and `jdk15to18` variants, which would duplicate the classes, are excluded in the `build.gradle.kts` files. SpongyCastle is never used (SPEC §3).
 

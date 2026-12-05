@@ -10,7 +10,6 @@
 /core/build
 /app/build
 .kotlin/
-.claude/worktrees/
 /certificat/
 
 # Signing keys: never in the repository (docs/release.md)

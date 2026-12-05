@@ -12,7 +12,7 @@ Rules that allow no exception:
 
 1. `app/build.gradle.kts`: `versionName` (`X.Y.Z` format) and `versionCode` (strictly increasing integer; `1` for 1.0.0). A single `versionCode` for all APKs: no per-ABI code (D38).
 2. Fastlane changelog: `fastlane/metadata/android/fr-FR/changelogs/<versionCode>.txt` and `en-US/…` (500 characters at most).
-3. `docs/` up to date (SPEC §11, `CLAUDE.md`, decisions), commit `chore(release): version 1.0.0` on `master`.
+3. `docs/` up to date (SPEC §11, `AGENTS.md`, decisions), commit `chore(release): version 1.0.0` on `master`.
 
 ## 2. Pre-release checks
 

@@ -70,7 +70,7 @@ Format: date, context, decision, rationale, deviation from the SPEC concerned.
 ## D4. Package name `io.github.mgdx.sceau`
 
 - **Date**: 2026-09-25.
-- **Context**: `CLAUDE.md` cited the package `fr.sceau.core` as an example.
+- **Context**: `AGENTS.md` cited the package `fr.sceau.core` as an example.
 - **Decision**: application ID and package `io.github.mgdx.sceau` for `:app`, `io.github.mgdx.sceau.core` for `:core`.
 - **Rationale**: a package identifier must correspond to a domain one controls. The project does not own `sceau.fr`; the domain `mgdx.github.io` is tied to the account hosting the repository, which is also the convention recognized by F-Droid.
 - **Deviation from the SPEC**: none (the SPEC does not set the package).
