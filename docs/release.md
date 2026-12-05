@@ -169,6 +169,12 @@ keytool -J-Duser.language=en -export -rfc \
 
 Password in Bitwarden (“Sceau — Play upload key”), encrypted backups like the release key. Unlike the release key, a lost or stolen upload key can be **reset** through Play Console support: it is not the key users' devices trust.
 
+Key created on 2026-12-05. Upload certificate fingerprint (`CN=mgdx, O=Sceau`, valid until 2057-01-16):
+
+```
+4D:D7:1A:88:11:BD:99:EB:BF:86:C5:15:C0:28:E2:EE:F1:49:56:F2:8F:B2:5C:1C:B1:1D:5A:90:29:B9:A1:D0
+```
+
 In Play Console, when creating the first release: *App signing* → **“Use Google-generated key”**. Never choose “Use a key from Java keystore” with `sceau-release.jks`.
 
 ### 7.2 Build and sign the bundle
@@ -177,17 +183,18 @@ In Play Console, when creating the first release: *App signing* → **“Use Goo
 VERSION=1.0.2
 OUT=~/releases/sceau-$VERSION && mkdir -p "$OUT"
 ./gradlew clean :app:bundleRelease -Psceau.playBundle
+J=~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin   # full JDK: the system Java has keytool but no jarsigner
 read -rsp "Upload keystore password: " SCEAU_UP_PASS; echo; export SCEAU_UP_PASS
-jarsigner -keystore ~/.android-keys/sceau-play-upload.jks -storepass:env SCEAU_UP_PASS \
+$J/jarsigner -keystore ~/.android-keys/sceau-play-upload.jks -storepass:env SCEAU_UP_PASS \
   -sigalg SHA256withRSA -digestalg SHA-256 \
   -signedjar "$OUT/sceau-$VERSION-play.aab" \
   app/build/outputs/bundle/release/app-release.aab sceau-upload
 unset SCEAU_UP_PASS
-jarsigner -verify "$OUT/sceau-$VERSION-play.aab" | tail -1   # "jar verified."
+$J/jarsigner -verify "$OUT/sceau-$VERSION-play.aab" | tail -1   # "jar verified."
 ```
 
 - `-Psceau.playBundle` disables the ABI splits (D2), which AGP refuses when building an AAB; without this property the build is unchanged, so the reproducible APKs of section 4 are not affected. Build the APKs first (section 4), then the bundle.
-- `jarsigner` (from the JDK), not `apksigner`: a bundle is signed with the JAR scheme.
+- `jarsigner` (from a full JDK, here the one Gradle downloaded), not `apksigner`: a bundle is signed with the JAR scheme.
 - The AAB is **not** a GitHub release asset and is not reproducible in F-Droid's sense: the APKs Google generates from it are signed by Google.
 - The bundle carries R8's mapping file and the native debug symbols (`BUNDLE-METADATA/`): Play uses them to deobfuscate the crash stack traces that Android itself reports to Play Console (Play vitals). Sceau still sends nothing: this reporting is done by the system, for every app installed from Play.
 - Play Console warns that the dependency metadata block is missing: expected, it is disabled on purpose (`dependenciesInfo`, D25).
