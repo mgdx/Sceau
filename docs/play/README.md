@@ -67,7 +67,7 @@ The listing must not suggest an official app: no national emblem, flag, or photo
 
 - Countries / regions: all (Google excludes embargoed countries by itself).
 - Devices: no restriction. `android.hardware.nfc` is `required="false"`: Play also offers the app on phones without NFC, where it says so when opened.
-- Personal developer accounts created after November 2023 must first run a closed test with at least 12 testers for 14 days. This account is not subject to that requirement unless Play Console shows it on the dashboard.
+- Closed test required before production (personal developer account): at least 12 testers opted in without interruption for 14 days. Testers join the Google group https://groups.google.com/g/sceau-tester, then opt in at https://play.google.com/apps/testing/io.github.mgdx.sceau. Call for testers: https://github.com/mgdx/Sceau/issues/5 (close it once the app is in production).
 
 ## 7. After the first release
 
