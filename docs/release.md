@@ -1,6 +1,6 @@
 # Publishing a release
 
-Step-by-step procedure for publishing a version of Sceau on GitHub releases (https://github.com/mgdx/Sceau/releases) and then on F-Droid. Decisions: D2 (ABI splits), D25 (reproducible builds), D38 (license, hosting, universal APK for F-Droid), D53 (first release 1.0.0, `X.Y.Z` numbering). Worked example: version **1.0.0**.
+Step-by-step procedure for publishing a version of Sceau on GitHub releases (https://github.com/mgdx/Sceau/releases), then on F-Droid and Google Play. Decisions: D2 (ABI splits), D25 (reproducible builds), D38 (license, hosting, universal APK for F-Droid), D53 (first release 1.0.0, `X.Y.Z` numbering), D59 (Google Play). Worked example: version **1.0.0**.
 
 Rules that allow no exception:
 
@@ -146,3 +146,57 @@ Then install the published APK (downloaded from the release page, not the local 
 First submission: fill in `docs/fdroid/io.github.mgdx.sceau.yml` (tag commit hash, certificate fingerprint) and follow [`docs/fdroid/README.md`](fdroid/README.md): `fdroid build` in a clone of fdroiddata, then a merge request on https://gitlab.com/fdroid/fdroiddata.
 
 Subsequent versions: nothing to do if the `vX.Y.Z` tag and the `sceau-X.Y.Z-universal.apk` asset are published and the `versionCode` has increased: F-Droid detects the tag (`UpdateCheckMode: Tags`), adds the build block and compares its APK with the one in the release. If the comparison fails, F-Droid publishes nothing: rerun `scripts/check-reproducible.sh vX.Y.Z` and read `docs/reproducible-builds.md`.
+
+## 7. Google Play
+
+Decision D59. Google Play receives an Android App Bundle (AAB) built from the **same tagged commit** as the APKs, with the same `versionCode`. Google re-signs the APKs it generates with its own **app signing key** (Play App Signing); the author only signs the bundle with a separate **upload key**. The release key of section 3 never leaves the author's machine and is never given to Google.
+
+Consequence for users: the Play version and the F-Droid/GitHub version have different signatures. Switching from one to the other requires uninstalling first (nothing is lost: Sceau keeps no data, only imported Master Lists, to be imported again).
+
+Rules from the top of this document still apply: no keystore, password or `signingConfig` in the repository.
+
+### 7.1 Upload key (once and for all)
+
+```bash
+keytool -genkeypair -v \
+  -keystore ~/.android-keys/sceau-play-upload.jks -storetype PKCS12 \
+  -alias sceau-upload -keyalg RSA -keysize 4096 -validity 11000 \
+  -dname "CN=mgdx, O=Sceau"
+keytool -J-Duser.language=en -export -rfc \
+  -keystore ~/.android-keys/sceau-play-upload.jks -alias sceau-upload \
+  -file ~/.android-keys/sceau-play-upload-cert.pem
+```
+
+Password in Bitwarden (“Sceau — Play upload key”), encrypted backups like the release key. Unlike the release key, a lost or stolen upload key can be **reset** through Play Console support: it is not the key users' devices trust.
+
+In Play Console, when creating the first release: *App signing* → **“Use Google-generated key”**. Never choose “Use a key from Java keystore” with `sceau-release.jks`.
+
+### 7.2 Build and sign the bundle
+
+```bash
+VERSION=1.0.2
+OUT=~/releases/sceau-$VERSION && mkdir -p "$OUT"
+./gradlew clean :app:bundleRelease -Psceau.playBundle
+read -rsp "Upload keystore password: " SCEAU_UP_PASS; echo; export SCEAU_UP_PASS
+jarsigner -keystore ~/.android-keys/sceau-play-upload.jks -storepass:env SCEAU_UP_PASS \
+  -sigalg SHA256withRSA -digestalg SHA-256 \
+  -signedjar "$OUT/sceau-$VERSION-play.aab" \
+  app/build/outputs/bundle/release/app-release.aab sceau-upload
+unset SCEAU_UP_PASS
+jarsigner -verify "$OUT/sceau-$VERSION-play.aab" | tail -1   # "jar verified."
+```
+
+- `-Psceau.playBundle` disables the ABI splits (D2), which AGP refuses when building an AAB; without this property the build is unchanged, so the reproducible APKs of section 4 are not affected. Build the APKs first (section 4), then the bundle.
+- `jarsigner` (from the JDK), not `apksigner`: a bundle is signed with the JAR scheme.
+- The AAB is **not** a GitHub release asset and is not reproducible in F-Droid's sense: the APKs Google generates from it are signed by Google.
+- The bundle carries R8's mapping file and the native debug symbols (`BUNDLE-METADATA/`): Play uses them to deobfuscate the crash stack traces that Android itself reports to Play Console (Play vitals). Sceau still sends nothing: this reporting is done by the system, for every app installed from Play.
+- Play Console warns that the dependency metadata block is missing: expected, it is disabled on purpose (`dependenciesInfo`, D25).
+
+### 7.3 Publish
+
+1. Play Console → *Test and release* → *Production* (or *Internal testing* first) → *Create new release* → upload `sceau-X.Y.Z-play.aab`.
+2. Release notes: `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`, at least `en-US` and `fr-FR`.
+3. Check the generated APKs (*App bundle explorer*): four ABIs, size under 8 MB each, only the `NFC` permission.
+4. Send for review. Updates are usually reviewed within a few hours to a few days.
+
+First publication only: store listing and *App content* declarations, ready-to-paste answers in [`docs/play/README.md`](play/README.md). After the first release, record the fingerprint of Google's app signing certificate (*Test and release* → *App integrity*) in `README.md`, next to the release key's.

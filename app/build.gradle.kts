@@ -28,10 +28,12 @@ android {
         }
     }
 
-    // One APK per architecture, plus a universal APK (SPEC §2, decision D2).
+    // One APK per architecture, plus a universal APK (SPEC §2, decision D2). Disabled only for
+    // the Google Play bundle (-Psceau.playBundle, D59): AGP refuses to build an AAB when ABI
+    // splits are enabled, and Play splits the bundle per ABI itself. Default build unchanged.
     splits {
         abi {
-            isEnable = true
+            isEnable = !providers.gradleProperty("sceau.playBundle").isPresent
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
             isUniversalApk = true

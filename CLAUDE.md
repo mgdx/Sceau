@@ -27,6 +27,7 @@ SCEAU_SCREENSHOTS=1 ./gradlew :app:testDebugUnitTest --tests '*StoreScreenshots*
 ./gradlew :app:testDebugUnitTest                                        # app JVM tests (including demo mode)
 ./gradlew :app:assembleDebug                                            # debug APK (demo mode included)
 ./gradlew :app:assembleRelease                                          # release APKs (R8), unsigned
+./gradlew :app:bundleRelease -Psceau.playBundle                         # unsigned AAB for Google Play, ABI splits off (D59, docs/release.md §7)
 ./gradlew lint ktlintCheck                                              # zero warnings required
 ./gradlew ktlintFormat                                                  # reformats according to .editorconfig
 ./gradlew check                                                         # everything that blocks CI

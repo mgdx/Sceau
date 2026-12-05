@@ -70,7 +70,8 @@ import kotlin.math.abs
  * `FLAG_SECURE` is set on the whole activity (SPEC §8): no screenshot is possible on a device,
  * and this flag is not lifted in any variant. The real screens are therefore rendered off-device
  * by Robolectric, with Android's native rendering (`GraphicsMode.NATIVE`), like
- * `TextOverflowTest` (D28), on a 1080 × 2400 px phone (360 × 800 dp at xxhdpi), light theme.
+ * `TextOverflowTest` (D28), on a 1080 × 2160 px phone (360 × 720 dp at xxhdpi), light theme.
+ * 2:1 is the maximum aspect ratio Google Play accepts for screenshots (D59).
  * Only demo mode data appears: the specimen CNIe from `:testchip`.
  *
  * In production, chip images are decoded in an isolated process (D23, audit V18), the specimen
@@ -101,11 +102,11 @@ class StoreScreenshots {
     )
 
     @Test
-    @Config(qualifiers = "fr-rFR-w360dp-h800dp-notnight-xxhdpi")
+    @Config(qualifiers = "fr-rFR-w360dp-h720dp-notnight-xxhdpi")
     fun french() = generate("fr-FR")
 
     @Test
-    @Config(qualifiers = "en-rUS-w360dp-h800dp-notnight-xxhdpi")
+    @Config(qualifiers = "en-rUS-w360dp-h720dp-notnight-xxhdpi")
     fun english() = generate("en-US")
 
     private fun generate(language: String) {
@@ -214,6 +215,8 @@ class StoreScreenshots {
         assertEquals("copy of $name", PixelCopy.SUCCESS, status)
         assertEquals("width of $name", SCREEN_WIDTH_PX, bitmap.width)
         assertEquals("height of $name", SCREEN_HEIGHT_PX, bitmap.height)
+        // Opaque window: PNG written without an alpha channel, which Google Play refuses (D59).
+        bitmap.setHasAlpha(false)
         File(outputDir, "$name.png").outputStream().use { out ->
             assertTrue("writing $name", bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out))
         }
@@ -264,7 +267,7 @@ class StoreScreenshots {
         /** The `fastlane/metadata/android` directory, provided by Gradle when `SCEAU_SCREENSHOTS=1`. */
         const val OUTPUT_PROPERTY = "sceau.screenshots.dir"
         const val SCREEN_WIDTH_PX = 1080
-        const val SCREEN_HEIGHT_PX = 2400
+        const val SCREEN_HEIGHT_PX = 2160
         const val PNG_QUALITY = 100
         const val ANIMATION_FRAMES = 60
         const val AWAIT_TIMEOUT_NANOS = 60_000_000_000L
