@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.mgdx.sceau"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     // Native JPEG 2000 decoder: OpenJPEG compiled from the sources of the submodule

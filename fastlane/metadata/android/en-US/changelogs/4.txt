@@ -1,0 +1,5 @@
+Fixes and maintenance.
+• A document already against the phone is read as soon as you tap “Read” or “Try again”
+• Detection works again after returning from recent apps on some phones
+• Built-in Master List updated (BSI, December 3, 2026): 621 certificates, 119 issuers
+• Reading and cryptography libraries updated, with security fixes

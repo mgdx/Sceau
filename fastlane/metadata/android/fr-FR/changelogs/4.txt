@@ -1,0 +1,5 @@
+Corrections et maintenance.
+• Un document déjà posé contre le téléphone est lu dès l'appui sur « Lire » ou « Réessayer »
+• Détection rétablie au retour dans l'appli depuis les applis récentes, sur certains téléphones
+• Master List intégrée mise à jour (BSI, 3 décembre 2026) : 621 certificats, 119 émetteurs
+• Bibliothèques de lecture et de cryptographie mises à jour, avec des correctifs de sécurité

@@ -353,7 +353,7 @@ Releases: public repository https://github.com/mgdx/Sceau; per-architecture APKs
 
 ## 11. Milestones
 
-Status as of 2026-11-07: Foundation, Reading, Verification, Finishing and Publication reached; first public release, version 1.0.0, published on 2026-10-12 (tag `v1.0.0`, D53), accepted on F-Droid on 2026-10-25; version 1.0.1 (tag `v1.0.1`, `versionCode` 2) published on 2026-11-07: holder's age, age of the built-in Master List (D58), dynamic colors (D57); version 1.0.2 (tag `v1.0.2`, `versionCode` 3) published on 2026-11-07: JMRTD 0.8.9.
+Status as of 2026-12-28: Foundation, Reading, Verification, Finishing and Publication reached; first public release, version 1.0.0, published on 2026-10-12 (tag `v1.0.0`, D53), accepted on F-Droid on 2026-10-25; version 1.0.1 (tag `v1.0.1`, `versionCode` 2) published on 2026-11-07: holder's age, age of the built-in Master List (D58), dynamic colors (D57); version 1.0.2 (`versionCode` 3): JMRTD 0.8.9, Google Play bundle only, never tagged nor released on GitHub or F-Droid; version 1.0.3 (tag `v1.0.3`, `versionCode` 4): document detection fixes, BSI Master List of 2026-12-03, JMRTD 0.8.11, SCUBA 0.1.2 and BouncyCastle 1.87 (D60).
 
 1. **Foundation** (reached): modules, CI, ktlint, trust store loaded and tested, crypto test factory.
 2. **Reading** (reached): `IsoDep` transport, PACE and BAC, DG reading, raw display of DG1 and the photo.

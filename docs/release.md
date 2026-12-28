@@ -180,7 +180,7 @@ In Play Console, when creating the first release: *App signing* → **“Use Goo
 ### 7.2 Build and sign the bundle
 
 ```bash
-VERSION=1.0.2
+VERSION=1.0.3
 OUT=~/releases/sceau-$VERSION && mkdir -p "$OUT"
 ./gradlew clean :app:bundleRelease -Psceau.playBundle
 J=~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin   # full JDK: the system Java has keytool but no jarsigner

@@ -64,9 +64,9 @@ Builds:
         ../testchip/build.gradle.kts
       - sdkmanager 'cmake;4.1.2'
     ndk: r28c
-  - versionName: 1.0.2
-    versionCode: 3
-    commit: v1.0.2
+  - versionName: 1.0.3
+    versionCode: 4
+    commit: v1.0.3
     subdir: app
     submodules: true
     gradle:
@@ -85,5 +85,5 @@ AllowedAPKSigningKeys: dee8105b0b0f27b444b3303e0b34022835188d49d952ff2542fbbc057
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 1.0.2
-CurrentVersionCode: 3
+CurrentVersion: 1.0.3
+CurrentVersionCode: 4
