@@ -96,6 +96,8 @@ class IsoDepTransport(
             isoDep.close()
         } catch (e: IOException) {
             // Already disconnected: reconnect anyway.
+        } catch (e: SecurityException) {
+            // "Tag is out of date": the connection below fails the same way.
         }
         try {
             isoDep.connect()
@@ -116,6 +118,8 @@ class IsoDepTransport(
             isoDep.close()
         } catch (e: IOException) {
             // Already disconnected: nothing to do.
+        } catch (e: SecurityException) {
+            // "Tag is out of date": another document has been presented since, nothing to close.
         }
     }
 

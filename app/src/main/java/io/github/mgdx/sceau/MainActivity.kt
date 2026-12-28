@@ -16,7 +16,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.mgdx.sceau.nfc.IsoDepTransport
 import io.github.mgdx.sceau.nfc.NfcAvailability
 import io.github.mgdx.sceau.nfc.nfcAvailabilityFlow
-import io.github.mgdx.sceau.session.ReadState
 import io.github.mgdx.sceau.session.SessionViewModel
 import io.github.mgdx.sceau.ui.SceauNavHost
 import io.github.mgdx.sceau.ui.common.secureForLifetime
@@ -97,10 +96,7 @@ class MainActivity : ComponentActivity() {
     /** Called on the NFC reader thread. */
     private fun onTagDiscovered(tag: Tag) {
         val isoDep = IsoDep.get(tag) ?: return
-        when (session.state.value) {
-            ReadState.WaitingForCard, is ReadState.Error -> session.onCardDetected(IsoDepTransport(isoDep))
-            else -> Unit
-        }
+        session.onCardDetected { IsoDepTransport(isoDep) }
     }
 
     private companion object {

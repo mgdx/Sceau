@@ -24,7 +24,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Read state, shared between the Reading and Result screens. */
@@ -85,6 +89,21 @@ class SessionViewModel(
     /** Read and written only on the main thread ([launchRead], [abortRead]). */
     private var job: Job? = null
 
+    /** Last read launched, kept after [abortRead]: it may still be finishing. Main thread only. */
+    private var latestRead: Job? = null
+
+    /**
+     * Last document detected, possibly removed since. Forgotten in the background, where reader mode
+     * stops: a document still in place is announced again on return.
+     */
+    @Volatile
+    private var lastCard: (() -> CardTransport)? = null
+
+    private val cardInPlaceLock = Mutex()
+
+    /** Document whose link [readCardInPlace] is reopening. Main thread only. */
+    private var reconnecting: (() -> CardTransport)? = null
+
     /**
      * Closing transports: `IsoDep.close()` waits for the current APDU to finish (up to the timeout
      * of 10 s, 60 s during authentication), so it must never run on the main thread. This scope is never
@@ -125,36 +144,96 @@ class SessionViewModel(
         (_state.value as? ReadState.Done)?.report?.wipe()
         this.key = key
         _state.value = ReadState.WaitingForCard
+        readCardInPlace()
     }
 
     /**
-     * Called by the activity when an IsoDep tag is detected in WaitingForCard or Error.
-     * May be called from the NFC reader thread.
+     * Called by the activity for every IsoDep tag detected, whatever the state. May be called from
+     * the NFC reader thread. [card] opens a new transport to this document.
+     *
+     * Android announces a document only once as long as it stays against the phone: it is
+     * remembered, so that [prepare] and [retry] can read it without having it presented again.
      *
      * The start is posted to the main thread, where [clear], [prepare] and [startDemo] also
      * run: a clear can no longer slip in between the state check and the registration of the
      * read (audit V16).
      */
-    fun onCardDetected(transport: CardTransport) {
-        if (!canStartRead(_state.value, key)) {
-            // Read already in progress, or no key: this document is ignored.
+    fun onCardDetected(card: () -> CardTransport) {
+        lastCard = card
+        // Read already in progress, or no key yet: nothing is opened.
+        if (!canStartRead(_state.value, key)) return
+        viewModelScope.launch(Dispatchers.Main.immediate) {
+            // Cleared or already started in the meantime (another detection of the same document).
+            // While [readCardInPlace] is reopening this same document, it starts the read itself.
+            if (reconnecting !== card && canStartRead(_state.value, key)) startRead(card())
+        }
+    }
+
+    /** Starts reading [transport] with the entered key, or closes it if nothing is to be read. Main thread only. */
+    private fun startRead(transport: CardTransport) {
+        val key = key
+        if (key == null || !canStartRead(_state.value, key)) {
             closeInBackground(transport)
             return
         }
-        val start =
-            viewModelScope.launch(Dispatchers.Main.immediate) {
-                val key = key
-                if (key == null || !canStartRead(_state.value, key)) {
-                    // Cleared or already started in the meantime (another detection of the same document).
-                    closeInBackground(transport)
-                    return@launch
-                }
-                _state.value = ReadState.Reading(Step.CONNECT)
-                launchRead(transport, key, isDemo = false) { repository.get() }
-            }
-        // Start never executed (ViewModel destroyed in the meantime): the transport is closed here.
-        start.invokeOnCompletion { cause -> if (cause != null) closeInBackground(transport) }
+        _state.value = ReadState.Reading(Step.CONNECT)
+        launchRead(transport, key, isDemo = false) { repository.get() }
     }
+
+    /**
+     * Reads the last detected document if it is still against the phone; otherwise does nothing,
+     * and the next detection starts the read. Main thread only.
+     */
+    private fun readCardInPlace() {
+        val card = lastCard ?: return
+        val previousRead = latestRead
+        viewModelScope.launch {
+            // One attempt at a time: a second reconnection would cut the read started by the first.
+            cardInPlaceLock.withLock {
+                // The abandoned read may still hold the same document: its late close would cut the new link.
+                previousRead?.join()
+                closeScope.coroutineContext.job.children
+                    .toList()
+                    .joinAll()
+                if (lastCard !== card || !canStartRead(_state.value, key)) return@withLock
+                val transport = card()
+                reconnecting = card
+                var handedOver = false
+                try {
+                    val present = withContext(Dispatchers.IO) { isStillPresent(transport) }
+                    when {
+                        // Sent to the background, or another document presented, in the meantime.
+                        lastCard !== card -> {
+                            Unit
+                        }
+
+                        present -> {
+                            handedOver = true
+                            startRead(transport)
+                        }
+
+                        else -> {
+                            lastCard = null
+                        }
+                    }
+                } finally {
+                    reconnecting = null
+                    if (!handedOver) closeInBackground(transport)
+                }
+            }
+        }
+    }
+
+    /** Reopens the link to the document; any failure means that it must be presented again. */
+    private fun isStillPresent(transport: CardTransport): Boolean =
+        try {
+            transport.reconnect()
+            true
+        } catch (e: SceauException) {
+            false
+        } catch (e: RuntimeException) {
+            false
+        }
 
     /**
      * Reads the simulated CNIe of demo mode (debug APK only) like a real document, with its own
@@ -213,6 +292,7 @@ class SessionViewModel(
                 }
             }
         job = launched
+        latestRead = launched
         launched.invokeOnCompletion {
             closeInBackground(transport)
             if (this.transport === transport) this.transport = null
@@ -223,6 +303,7 @@ class SessionViewModel(
     fun retry() {
         if (_state.value is ReadState.Error && key != null) {
             _state.value = ReadState.WaitingForCard
+            readCardInPlace()
         }
     }
 
@@ -273,6 +354,7 @@ class SessionViewModel(
      * everything (SPEC §5.1).
      */
     fun onBackground() {
+        lastCard = null
         if (shouldClearOnBackground(_state.value)) clear()
     }
 
