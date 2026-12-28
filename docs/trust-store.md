@@ -298,8 +298,8 @@ bounded length with an ellipsis.
 ### Script
 
 `scripts/update-trust-store.sh` automates the checks of the procedure below. It is
-a developer tool: the app never downloads anything. It requires `bash`, `curl`,
-`openssl` 3, `sha256sum`, `sha1sum`, `unzip` and the GNU coreutils. The source URLs are
+a developer tool: the app never downloads anything. It requires `bash`, `curl`, `git`,
+`openssl` 3, `python3`, `sha256sum`, `sha1sum`, `unzip` and the GNU coreutils. The source URLs are
 grouped at the top of the script.
 
 ```bash
@@ -310,6 +310,18 @@ scripts/update-trust-store.sh --ants-dir ~/ants
 # 3. If it reports differences and all checks pass:
 scripts/update-trust-store.sh --ants-dir ~/ants --apply
 ```
+
+To update the BSI Master List alone, no download by hand is needed:
+
+```bash
+scripts/update-trust-store.sh            # report
+scripts/update-trust-store.sh --apply    # file, documentation and tests
+./gradlew :core:test
+```
+
+Never replace `de-bsi-master-list.ml` by hand: without its fingerprint and its counts, the
+tests fail. If it has been done, `--apply` catches up, provided the file is the one the BSI
+currently publishes (or the one in the archive given with `--bsi-zip`).
 
 - **ANTS**: for each certificate in each archive, fingerprint recomputed and compared with
   the one in the archive's fingerprint file (SHA-1 for passports, SHA-256 for e-ID),
@@ -327,9 +339,16 @@ scripts/update-trust-store.sh --ants-dir ~/ants --apply
   Only with `--apply` are new or modified files copied into
   `core/src/main/resources/trust/` and the new names added to `trust/index.txt`. No
   file is ever removed, in particular no expired CSCA.
-- The script prints the rows to copy into the “Embedded files” and
-  “Provenance” tables; this document still has to be updated by hand (steps 6 and 7), then
-  `./gradlew :core:test` (step 8) confirms consistency.
+- **Documentation and tests of the Master List**: with `--apply`, once the checks above have
+  passed, `scripts/sync-master-list-docs.py` updates this document (both tables, “Embedded
+  Master List” and its history), the BSI row of `docs/trust-sources.md` and the values
+  expected by `TrustStoreTest` and `MasterListTest`. The history row lists the additions and
+  removals by country, and flags in bold any added certificate that is not a CA and any
+  removed certificate that had not expired: review it before committing. The previous list is
+  the one documented here, taken from the embedded file or from the git history.
+- For ANTS certificates, the script prints the rows to copy into the “Embedded files” and
+  “Provenance” tables; this document still has to be updated by hand (step 6). In all cases,
+  `./gradlew :core:test` (step 9) confirms consistency.
 - Any failed check gives a non-zero exit status, and no file is written.
 
 ### Steps

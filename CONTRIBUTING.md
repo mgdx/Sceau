@@ -64,11 +64,11 @@ The OpenJPEG sources are a git submodule: clone with `git clone --recurse-submod
 ./gradlew check                                                         # everything that blocks CI
 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath     # dependency audit
 app/src/main/cpp/test/run-host-tests.sh                                 # host tests of the JPEG 2000 decoder (ASan, UBSan)
-scripts/update-trust-store.sh --ants-dir DIR [--apply]              # checks the trust store sources (at each release)
+scripts/update-trust-store.sh [--ants-dir DIR] [--apply]            # checks the trust store sources (at each release); --apply also updates the Master List's docs and tests
 scripts/check-reproducible.sh                                           # double release build, byte-for-byte identical APKs
 ```
 
-`update-trust-store.sh` (bash, curl, openssl, unzip) writes nothing without `--apply`; see the procedure in [`docs/trust-store.md`](docs/trust-store.md).
+`update-trust-store.sh` (bash, curl, git, openssl, python3, unzip) writes nothing without `--apply`; see the procedure in [`docs/trust-store.md`](docs/trust-store.md).
 
 Release APKs must remain reproducible (decision D25, [`docs/reproducible-builds.md`](docs/reproducible-builds.md)): any change to the build (Gradle, CMake, tool or dependency versions) goes through `scripts/check-reproducible.sh` before a release.
 

@@ -33,7 +33,7 @@ SCEAU_SCREENSHOTS=1 ./gradlew :app:testDebugUnitTest --tests '*StoreScreenshots*
 ./gradlew check                                                         # everything that blocks CI
 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath     # dependency audit
 scripts/check-reproducible.sh                                           # double release build, byte-for-byte identical APKs (D25)
-scripts/update-trust-store.sh --ants-dir DIR [--apply]              # checks the trust store sources (at each release)
+scripts/update-trust-store.sh [--ants-dir DIR] [--apply]            # checks the trust store sources (at each release); --apply also updates the Master List's docs and tests
 app/src/main/cpp/test/run-host-tests.sh                                 # host tests of the JPEG 2000 decoder (ASan, UBSan)
 ```
 

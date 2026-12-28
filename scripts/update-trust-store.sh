@@ -8,10 +8,12 @@
 #   - BSI: German Master List, CMS signature verified and signer issued by a certificate
 #     pinned in TrustStoreLoader.EMBEDDED_MASTER_LIST_ANCHORS.
 # By default, report only: no file is written. With --apply, new or modified files are
-# copied into trust/ and index.txt is extended; the tables of docs/trust-store.md still
-# have to be updated by hand with the printed lines.
+# copied into trust/ and index.txt is extended. For the Master List, the documentation and the
+# expected values of the tests are updated too (scripts/sync-master-list-docs.py), including
+# when the .ml file was replaced by hand. For ANTS, the tables of docs/trust-store.md still have
+# to be updated by hand with the printed lines.
 #
-# Dependencies: bash, curl, openssl (3.x), sha256sum, sha1sum, unzip, coreutils.
+# Dependencies: bash, curl, git, openssl (3.x), python3, sha256sum, sha1sum, unzip, coreutils.
 
 set -euo pipefail
 
@@ -37,6 +39,7 @@ TRUST_DIR="$ROOT/core/src/main/resources/trust"
 INDEX="$TRUST_DIR/index.txt"
 LOADER="$ROOT/core/src/main/kotlin/io/github/mgdx/sceau/core/trust/TrustStoreLoader.kt"
 ML_NAME="de-bsi-master-list.ml"
+DOC="$ROOT/docs/trust-store.md"
 ICAO_MASTER_LIST_OID="2.23.136.1.1.2"
 
 # --- Options ---------------------------------------------------------------------------------
@@ -49,7 +52,8 @@ usage() {
     cat <<EOF
 Usage: scripts/update-trust-store.sh [--apply] [--ants-dir DIR] [--bsi-zip FILE]
 
-  --apply              writes new or modified files into core/src/main/resources/trust/
+  --apply              writes new or modified files into core/src/main/resources/trust/,
+                       and aligns the documentation and the tests with the Master List
                        (without this option: report only, nothing is written)
   --ants-dir DIR       directory containing the ANTS .zip archives downloaded by hand
                        from $ANTS_CSCA_PAGE
@@ -95,7 +99,7 @@ die() {
 
 info() { echo "$*"; }
 
-for tool in curl openssl sha256sum sha1sum unzip; do
+for tool in curl git openssl python3 sha256sum sha1sum unzip; do
     command -v "$tool" >/dev/null 2>&1 || die "missing tool: $tool"
 done
 
@@ -249,6 +253,31 @@ check_ants_archive() {
 
 # --- BSI -------------------------------------------------------------------------------------
 
+# SHA-256 of the Master List according to docs/trust-store.md (last column of its row).
+documented_ml_sha256() {
+    sed -n "s/^| \`$ML_NAME\` | CSCA Master List .*\`\([0-9a-f]\{64\}\)\` |\$/\1/p" "$DOC"
+}
+
+# Writes to $2 the version of the embedded Master List whose SHA-256 is $1: the current file,
+# or an earlier one from the git history if the file was replaced without its documentation.
+find_embedded_ml() {
+    local rel="${TRUST_DIR#"$ROOT"/}/$ML_NAME" commit
+    if [[ -f "$TRUST_DIR/$ML_NAME" && "$(sha256_of "$TRUST_DIR/$ML_NAME")" == "$1" ]]; then
+        cp "$TRUST_DIR/$ML_NAME" "$2"
+        return
+    fi
+    while IFS= read -r commit; do
+        git -C "$ROOT" show "$commit:$rel" >"$2" 2>/dev/null || continue
+        [[ "$(sha256_of "$2")" == "$1" ]] && return
+    done < <(git -C "$ROOT" log --format=%H -- "$rel")
+    return 1
+}
+
+# Prepares (or, with --apply, writes) the changes to the documentation and the tests.
+sync_ml_docs() {
+    python3 "$ROOT/scripts/sync-master-list-docs.py" --root "$ROOT" "${ML_SYNC[@]}" "$@"
+}
+
 # Pinned fingerprints, read from the Kotlin code so as not to duplicate them.
 read_anchors() {
     [[ -f "$LOADER" ]] || die "file not found: $LOADER"
@@ -392,8 +421,32 @@ check_bsi() {
     local new_sha
     new_sha="$(sha256_of "$ml")"
     info "  SHA-256 : $new_sha"
+    local documented
+    documented="$(documented_ml_sha256)"
+    [[ -n "$documented" ]] || die "row of $ML_NAME not found in docs/trust-store.md: format changed, adapt the script"
+    if [[ "$documented" != "$new_sha" ]]; then
+        find_embedded_ml "$documented" "$dir/previous.ml" ||
+            die "the Master List documented in docs/trust-store.md ($documented) is neither embedded nor in the git history"
+        local version=""
+        # The archive was just downloaded: its version is the one the page links to.
+        if [[ -z "$BSI_ZIP" ]]; then
+            version="$({ curl -fsSL "$BSI_ML_PAGE" || true; } | sed -n 's/.*GermanMasterList\.zip?__blob=publicationFile&amp;v=\([0-9]*\).*/\1/p' | head -n 1)"
+        fi
+        cp "$ml" "$dir/$ML_NAME"
+        ML_SYNC=(
+            --old "$dir/previous.ml" --new "$dir/$ML_NAME" --member "$member"
+            --archive-sha256 "$(sha256_of "$zip")" --archive-version "$version"
+            --signing-time "$signing_time" --today "$TODAY"
+            --files-row "| \`$ML_NAME\` | CSCA Master List (BSI, Germany) | signer \`$signer_subject\` | signed on $signed_day; signer valid $signer_start → $signer_end | none for the file (see “Embedded Master List”) | \`$new_sha\` |"
+            --provenance-row "| \`$ML_NAME\` | \`GermanMasterList.zip\` | \`$member\`, redistributed unchanged | <$BSI_ML_PAGE> | $TODAY |"
+        )
+        info "  compared with the documented list:"
+        # Dry run, even with --apply: any problem must show up before the first write.
+        sync_ml_docs || die "documentation and tests cannot be updated"
+    fi
     if [[ -f "$TRUST_DIR/$ML_NAME" && "$(sha256_of "$TRUST_DIR/$ML_NAME")" == "$new_sha" ]]; then
         info "  => identical to embedded file $ML_NAME"
+        [[ "$documented" == "$new_sha" ]] || info "  => documentation and tests OUT OF DATE for this file"
         return
     fi
     if [[ -f "$TRUST_DIR/$ML_NAME" ]]; then
@@ -402,16 +455,12 @@ check_bsi() {
         info "  => NEW: $ML_NAME"
         NEW_INDEX+=("$ML_NAME")
     fi
-    cp "$ml" "$dir/$ML_NAME"
-    PLANNED+=("$dir/$ML_NAME|$ML_NAME")
-    DOC_FILES_ROWS+=("| \`$ML_NAME\` | CSCA Master List (BSI, Germany) | signer \`$signer_subject\` | signed on $signed_day; signer valid $signer_start → $signer_end | none for the file (see “Embedded Master List”) | \`$new_sha\` |")
-    DOC_PROVENANCE_ROWS+=("| \`$ML_NAME\` | \`GermanMasterList.zip\` | \`$member\`, redistributed unchanged | <$BSI_ML_PAGE> | $TODAY |")
-    ML_SUMMARY="file \`$member\`, $(wc -c <"$ml") bytes, signed on $signed_day, $count certificates; SHA-256 of the archive $(sha256_of "$zip")"
+    PLANNED+=("$ml|$ML_NAME")
 }
 
 # --- Run -------------------------------------------------------------------------------------
 
-ML_SUMMARY=""
+ML_SYNC=()
 info "Embedded trust store: $TRUST_DIR"
 if ((APPLY)); then info "Mode: --apply (write on difference)"; else info "Mode: report (no write)"; fi
 
@@ -430,7 +479,7 @@ if ((!ANTS_CHECKED)); then
     info "and $ANTS_EID_PAGE, then run again with --ants-dir DIR."
 fi
 
-if ((${#PLANNED[@]} == 0)); then
+if ((${#PLANNED[@]} == 0 && ${#ML_SYNC[@]} == 0)); then
     if ((ANTS_CHECKED)); then
         info "Store up to date: no difference with the checked sources."
     else
@@ -443,6 +492,7 @@ info "Differences: ${#PLANNED[@]} file(s)."
 for entry in "${PLANNED[@]}"; do info "  - ${entry#*|}"; done
 
 if ((APPLY)); then
+    ((${#ML_SYNC[@]} == 0)) || sync_ml_docs --apply
     for entry in "${PLANNED[@]}"; do
         cp "${entry%%|*}" "$TRUST_DIR/${entry#*|}"
     done
@@ -465,16 +515,13 @@ else
     info "Report only: run again with --apply to write these files."
 fi
 
-info ""
-info "Lines to copy into docs/trust-store.md, “Embedded files” table:"
-printf '%s\n' "${DOC_FILES_ROWS[@]}"
-info ""
-info "“Provenance” table:"
-printf '%s\n' "${DOC_PROVENANCE_ROWS[@]}"
-if [[ -n "$ML_SUMMARY" ]]; then
+if ((${#DOC_FILES_ROWS[@]} > 0)); then
     info ""
-    info "“Embedded Master List” section: $ML_SUMMARY."
-    info "Recount the issuers and update the description of the contents."
+    info "Lines to copy into docs/trust-store.md, “Embedded files” table:"
+    printf '%s\n' "${DOC_FILES_ROWS[@]}"
+    info ""
+    info "“Provenance” table:"
+    printf '%s\n' "${DOC_PROVENANCE_ROWS[@]}"
 fi
 info ""
-info "Then: ./gradlew :core:test (TrustStoreFingerprintTest, TrustStoreTest)."
+info "Then: ./gradlew :core:test (TrustStoreFingerprintTest, TrustStoreTest, MasterListTest)."
