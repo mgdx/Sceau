@@ -30,7 +30,7 @@ internal class Chip(
 
     private val maxTransceiveLength =
         transport.maxTransceiveLength
-            .coerceAtMost(PassportService.NORMAL_MAX_TRANCEIVE_LENGTH)
+            .coerceAtMost(PassportService.NORMAL_MAX_TRANSCEIVE_LENGTH)
             .coerceAtLeast(MIN_TRANSCEIVE_LENGTH)
 
     /** JMRTD state of a connection, replaced on each [reconnect]. */

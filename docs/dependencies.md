@@ -20,13 +20,13 @@ The licenses were verified on 2026-09-25 **on the artifacts themselves**, never 
 
 | Artifact | Version | License | Role | F-Droid |
 |---|---|---|---|---|
-| `org.jmrtd:jmrtd` | 0.8.9 | LGPL 2.1 or later (POM: “LGPL” without version; source headers: “version 2.1 of the License, or (at your option) any later version”) | PACE, BAC, secure messaging, LDS parsing (EF.COM, SOD, DG), CA, AA | yes, Maven Central, pure Java. 0.8.8 → 0.8.9 (2026-11-07, first Dependabot PR, #2): source jars compared, the only code change is `ReadBinaryAPDUSender.sendSelectMF` (SELECT MF without the `3F00` data field), a method Sceau never calls; the POM only raises the declared BouncyCastle versions to 1.86, the one Sceau already uses; license unchanged |
-| `net.sf.scuba:scuba-smartcards` | 0.0.21 | LGPL 2.1 or later (same) | APDU abstraction (`CardService`) used by JMRTD | yes, pure Java |
-| `org.bouncycastle:bcprov-jdk18on` | 1.86 | Bouncy Castle License (POM), MIT text (`META-INF/LICENSE.md` in the jar) | JCA provider: RSA, RSA-PSS, ECDSA, Brainpool curves, DH/ECDH, hashes | yes, pure Java |
-| `org.bouncycastle:bcpkix-jdk18on` | 1.86 | Bouncy Castle License (MIT) | X.509, CMS (SOD, Master Lists), chain building | yes, pure Java |
+| `org.jmrtd:jmrtd` | 0.8.11 | LGPL 3 or later (POM: `LGPL-3.0-or-later`; source headers: “version 3 of the License, or (at your option) any later version”); LGPL 2.1 or later up to 0.8.9 | PACE, BAC, secure messaging, LDS parsing (EF.COM, SOD, DG), CA, AA | yes, Maven Central, pure Java. 0.8.8 → 0.8.9 on 2026-11-07 (#2), 0.8.9 → 0.8.11 on 2026-12-28 (#6): source jars compared, D60 |
+| `net.sf.scuba:scuba-smartcards` | 0.1.2 | LGPL 3 or later (same); LGPL 2.1 or later up to 0.0.21 | APDU abstraction (`CardService`) used by JMRTD | yes, pure Java. 0.0.21 → 0.1.2 on 2026-12-28 (#6, D60) |
+| `org.bouncycastle:bcprov-jdk18on` | 1.87 | Bouncy Castle License (POM), MIT text (`META-INF/LICENSE.md` in the jar) | JCA provider: RSA, RSA-PSS, ECDSA, Brainpool curves, DH/ECDH, hashes | yes, pure Java |
+| `org.bouncycastle:bcpkix-jdk18on` | 1.87 | Bouncy Castle License (MIT) | X.509, CMS (SOD, Master Lists), chain building | yes, pure Java |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | 1.11.0 | Apache 2.0 | `suspend fun readAndVerify`, execution on `Dispatchers.IO` | yes |
 
-SPEC §3 and `AGENTS.md` gave JMRTD and SCUBA as “LGPL 3”: the artifact states LGPL 2.1 or any later version. The conclusion does not change: the “or later” clause allows using them under LGPL 3, compatible with Sceau's license (GPL-3.0-only).
+JMRTD and SCUBA moved from “LGPL 2.1 or later” to “LGPL 3 or later” with the versions above (observed on the POMs and the source headers on 2026-12-28). LGPL 3 is compatible with Sceau's license (GPL-3.0-only).
 
 Only the BouncyCastle `jdk18on` artifacts are allowed: the `jdk15on` and `jdk15to18` variants, which would duplicate the classes, are excluded in the `build.gradle.kts` files. SpongyCastle is never used (SPEC §3).
 
@@ -35,7 +35,7 @@ Only the BouncyCastle `jdk18on` artifacts are allowed: the `jdk15on` and `jdk15t
 | Artifact | Version | License | Role | F-Droid |
 |---|---|---|---|---|
 | `project(":core")` | — | GPL 3 only (GPL-3.0-only) | Sceau core | yes |
-| `net.sf.scuba:scuba-sc-android` | 0.0.27 | LGPL 2.1 or later (POM “LGPL”, source headers) | Bridge between Android's `IsoDep` and SCUBA | yes, pure Java |
+| `net.sf.scuba:scuba-sc-android` | 0.1.2 | LGPL 3 or later (POM, source headers) | Bridge between Android's `IsoDep` and SCUBA | yes, pure Java. 0.0.27 → 0.1.2 on 2026-12-28 (#6, D60) |
 | `androidx.compose:compose-bom` | 2026.02.01 | Apache 2.0 | Alignment of Compose versions | yes (Google Maven, free AndroidX) |
 | `androidx.compose.ui:ui`, `ui-graphics`, `ui-tooling-preview` | 1.11.2 | Apache 2.0 | Jetpack Compose | yes |
 | `androidx.compose.material3:material3` | 1.4.0 | Apache 2.0 | Material 3 components | yes |
@@ -74,7 +74,7 @@ Version upgrade: go into the submodule, `git fetch --tags && git checkout vX.Y.Z
 
 | Artifact | Version | License | Pulled in by | Note |
 |---|---|---|---|---|
-| `org.bouncycastle:bcutil-jdk18on` | 1.86 | Bouncy Castle License (MIT) | bcpkix, JMRTD | Common ASN.1 structures |
+| `org.bouncycastle:bcutil-jdk18on` | 1.87 | Bouncy Castle License (MIT) | bcpkix, JMRTD | Common ASN.1 structures |
 | `org.ejbca.cvc:cert-cvc` | 1.4.13 | LGPL 2.1 (POM: “LGPL license, Version 2.1”) | JMRTD | Card-verifiable (CV) certificates, used by JMRTD for Terminal Authentication, which Sceau does not perform. Removed from the APK by R8: Sceau reaches none of its code paths (D24). |
 | `com.google.guava:listenablefuture` | 1.0 | Apache 2.0 (source header; the POM inherits from `guava-parent`) | AndroidX (`concurrent-futures`) | Empty Guava artifact containing only the `ListenableFuture` interface. Free, not a Google service. |
 | `org.jetbrains.kotlinx:kotlinx-serialization-core` | 1.7.3 | Apache 2.0 | Navigation, Lifecycle | Serialization of navigation routes and states. No data read from the chip is serialized. |

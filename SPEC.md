@@ -37,14 +37,14 @@ The application keeps nothing, sends nothing and works entirely offline.
 
 | Need | Library | License | Note |
 |---|---|---|---|
-| PACE, BAC, DG reading, PA, CA, AA | JMRTD | LGPL 2.1 or later | Latest version published on Maven Central |
-| APDU abstraction, JMRTD bridge to `IsoDep` | SCUBA (scuba-smartcards, scuba-sc-android) | LGPL 2.1 or later | |
+| PACE, BAC, DG reading, PA, CA, AA | JMRTD | LGPL 3 or later | Latest version published on Maven Central |
+| APDU abstraction, JMRTD bridge to `IsoDep` | SCUBA (scuba-smartcards, scuba-sc-android) | LGPL 3 or later | |
 | Cryptography, X.509, CMS | BouncyCastle (bcprov, bcpkix, `jdk18on` variants only) | MIT | Do not use SpongyCastle |
 | JPEG 2000 decoding (DG2 photo, DG7 signature, DG12 images) | OpenJPEG (`openjp2` library only) | BSD-2-Clause | Native JNI code in `:app`, compiled from source (git submodule `app/src/main/cpp/openjpeg`) by CMake and the NDK, statically linked; no prebuilt binary |
 | Asynchronous execution | kotlinx-coroutines | Apache 2 | |
 | UI | Compose, Material 3, Navigation Compose, Lifecycle | Apache 2 | |
 
-The “or later” clause allows JMRTD and SCUBA to be used under LGPL 3, which is compatible with Sceau's license (GPL-3.0-only).
+JMRTD (since 0.8.11) and SCUBA (since 0.1.2) are under LGPL 3 or later, which is compatible with Sceau's license (GPL-3.0-only).
 
 jj2000 (JMRTD fork) is ruled out: its original license restricts the field of use (non-free, removed from Debian for that reason), which makes it incompatible with GPLv3 and with F-Droid's inclusion policy; this fork is not published on Maven Central either (D3). OpenJPEG, the reference implementation under a free license, replaces it. The submodule follows upstream security advisories: it is advanced as soon as a security fix is released, and the native test harness is rerun on every version upgrade (audit V5).
 

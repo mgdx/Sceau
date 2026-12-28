@@ -67,7 +67,7 @@ suspend fun readAndVerify(transport: CardTransport, key: AccessKey, trustStore: 
 
 ## Dependencies
 
-JMRTD and SCUBA (`scuba-smartcards`, `scuba-sc-android`; LGPL 2.1 or later), BouncyCastle `bcprov`/`bcpkix` `jdk18on` (never SpongyCastle), OpenJPEG (BSD-2-Clause) compiled from the `app/src/main/cpp/openjpeg` submodule for JPEG 2000 (jj2000 ruled out: non-free license, D3), Compose/Material 3/Navigation. Any other dependency must be justified in `docs/dependencies.md` (license verified on the artifact, F-Droid compatibility). No Google service, no binary blob.
+JMRTD and SCUBA (`scuba-smartcards`, `scuba-sc-android`; LGPL 3 or later), BouncyCastle `bcprov`/`bcpkix` `jdk18on` (never SpongyCastle), OpenJPEG (BSD-2-Clause) compiled from the `app/src/main/cpp/openjpeg` submodule for JPEG 2000 (jj2000 ruled out: non-free license, D3), Compose/Material 3/Navigation. Any other dependency must be justified in `docs/dependencies.md` (license verified on the artifact, F-Droid compatibility). No Google service, no binary blob.
 
 ## Non-negotiable constraints
 

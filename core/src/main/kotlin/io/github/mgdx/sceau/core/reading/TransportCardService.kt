@@ -66,11 +66,12 @@ internal class TransportCardService(
 /**
  * Checks chip responses before JMRTD (audit V36).
  *
- * JMRTD allocates the announced length of a secure messaging DO'85 or DO'87
+ * Up to 0.8.9, JMRTD allocated the announced length of a secure messaging DO'85 or DO'87
  * (`SecureMessagingWrapper.readDO87`) **before** verifying the MAC, and that of the objects in the
  * PACE GENERAL AUTHENTICATE response (`TLVInputStream.readValue`): a response of a few bytes
- * announcing 2 GB causes an `OutOfMemoryError`, which passes through the core's
- * `catch (Exception)` blocks. The following are therefore rejected:
+ * announcing 2 GB caused an `OutOfMemoryError`, which passes through the core's
+ * `catch (Exception)` blocks. JMRTD 0.8.11 and SCUBA 0.1.2 bound these lengths themselves; this
+ * check stays as a second barrier (D60). The following are therefore rejected:
  * - any response shorter than 2 bytes (no SW) or with more than 64 KiB of data (short APDUs
  *   only: at most 256 in practice; otherwise JMRTD's `FragmentBuffer` doubles its buffers
  *   without bound);

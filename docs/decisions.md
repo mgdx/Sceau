@@ -739,3 +739,16 @@ Format: date, context, decision, rationale, deviation from the SPEC concerned.
   - Store screenshots rendered at 1080 × 2160 px (360 × 720 dp, 2:1), one set for both stores.
 - **Rationale**: giving the release key to Google would let Google sign an APK that every F-Droid and GitHub installation accepts as an update, which contradicts the trust model of an authentication tool. With separate keys, switching between Play and F-Droid requires uninstalling, which costs the user nothing since Sceau keeps no data apart from imported Master Lists. An upload key, unlike the release key, can be reset through Play support if lost. Disabling the splits through an opt-in property keeps the F-Droid build path untouched.
 - **Deviation from the SPEC**: none, addition (new distribution channel).
+
+## D60. JMRTD 0.8.11, SCUBA 0.1.2 and BouncyCastle 1.87
+
+- **Date**: 2026-12-28.
+- **Context**: Dependabot PRs #3 (BouncyCastle 1.86 → 1.87) and #6 (JMRTD 0.8.9 → 0.8.11, SCUBA 0.0.21 and 0.0.27 → 0.1.2) both failed the CI. The source jars published on Maven Central were compared, comments and whitespace removed, for the JMRTD and SCUBA classes Sceau uses and for BouncyCastle's CMS classes; for the rest of BouncyCastle, the release notes were read.
+- **Decision**: the three families are upgraded together, since JMRTD 0.8.11 itself declares SCUBA 0.1.2 and BouncyCastle 1.87.
+  - *BouncyCastle*: 1.87 fixes, among others, a quadratic comparison of X.500 names reachable from unverified CMS messages (CVE-2026-103611), which concerns the SOD and imported Master Lists. Its CMS **generator** now refuses to sign without signed attributes when the content type is not `id-data` (RFC 5652 §5.3); verification still accepts such a message, so Sceau's own rejection (audit V40) remains necessary. `SignedAttributesTest` builds these malformed messages by signing as `id-data`, then replacing the content type; its assertions are unchanged.
+  - *JMRTD*: `NORMAL_MAX_TRANCEIVE_LENGTH` is deprecated in favor of `NORMAL_MAX_TRANSCEIVE_LENGTH` (same value, 256). BAC now checks the MAC and the RND.IFD returned by the chip; PACE checks the mapped generator and the DH public values; secure messaging requires a MAC and checks it before decrypting, and bounds the length of its objects. After a failed GENERAL AUTHENTICATE, Chip Authentication no longer retries in 223-byte segments.
+  - *SCUBA*: TLV lengths that overflow their container and indefinite lengths are rejected, large values are read in chunks, and a file read stops after four empty responses.
+  - Sceau's own checks upstream of these libraries (`ResponseShape`, `BerStructure`, `FileSizeLimits`; V11, V29, V36) are kept as a second barrier, even where the libraries now perform an equivalent one.
+  - *License*: JMRTD and SCUBA are now under LGPL 3 or later (previously 2.1 or later). The notices in the application, `docs/dependencies.md`, `README.md` and SPEC §3 are updated.
+- **Rationale**: security fixes in the code that parses data coming from the chip and from imported files. LGPL 3 is compatible with GPL-3.0-only.
+- **Deviation from the SPEC**: §3 updated (license).

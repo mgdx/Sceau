@@ -11,14 +11,19 @@ import io.github.mgdx.sceau.testchip.TestSod
 import org.bouncycastle.asn1.ASN1Integer
 import org.bouncycastle.asn1.ASN1ObjectIdentifier
 import org.bouncycastle.asn1.DERSet
+import org.bouncycastle.asn1.cms.CMSObjectIdentifiers
+import org.bouncycastle.asn1.cms.ContentInfo
+import org.bouncycastle.asn1.cms.SignedData
 import org.bouncycastle.asn1.icao.ICAOObjectIdentifiers
 import org.bouncycastle.cms.CMSProcessableByteArray
 import org.bouncycastle.cms.CMSSignedData
 import org.bouncycastle.cms.CMSSignedDataGenerator
 import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder
+import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -44,7 +49,28 @@ class SignedAttributesTest {
         val generator = CMSSignedDataGenerator()
         generator.addSignerInfoGenerator(signerInfo)
         generator.addCertificate(pki.ds.holder)
-        return generator.generate(CMSProcessableByteArray(contentType, content), true).encoded
+        if (!direct) return generator.generate(CMSProcessableByteArray(contentType, content), true).encoded
+        // Since 1.87, BouncyCastle only signs without attributes for id-data (RFC 5652 §5.3). The
+        // signature covers the content alone: it stays valid once the content type is replaced.
+        val data = SignedData.getInstance(generator.generate(CMSProcessableByteArray(content), true).toASN1Structure().content)
+        val retyped =
+            SignedData(
+                data.digestAlgorithms,
+                ContentInfo(contentType, data.encapContentInfo.content),
+                data.certificates,
+                data.crLs,
+                data.signerInfos,
+            )
+        val encoded = ContentInfo(CMSObjectIdentifiers.signedData, retyped).encoded
+        assertTrue("direct signature must stay valid", directSignatureVerifies(encoded))
+        return encoded
+    }
+
+    /** True if BouncyCastle itself accepts [cms]: only Sceau's rule can then reject it. */
+    private fun directSignatureVerifies(cms: ByteArray): Boolean {
+        val signer = CMSSignedData(cms).signerInfos.signers.single()
+        val verifier = JcaSimpleSignerInfoVerifierBuilder().setProvider(TestCrypto.provider).build(pki.ds.holder)
+        return signer.signedAttributes == null && signer.verify(verifier)
     }
 
     /** SOD of the dummy document, re-signed with or without signed attributes. */

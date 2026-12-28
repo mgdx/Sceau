@@ -1,11 +1,11 @@
 JMRTD
 Copyright (C) The JMRTD team
-GNU Lesser General Public License, version 2.1 or (at your option) any later version.
+GNU Lesser General Public License, version 3 or (at your option) any later version.
 https://jmrtd.org
 
 SCUBA (scuba-smartcards, scuba-sc-android)
 Copyright (C) The SCUBA team
-GNU Lesser General Public License, version 2.1 or (at your option) any later version.
+GNU Lesser General Public License, version 3 or (at your option) any later version.
 https://scuba.sourceforge.net
 
 The full text of the GNU LGPL is available at https://www.gnu.org/licenses/lgpl.html. Sceau uses JMRTD and SCUBA unmodified; its complete source code, including the build that links them, is available under the GNU GPL at https://github.com/mgdx/Sceau.

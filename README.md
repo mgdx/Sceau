@@ -229,7 +229,7 @@ and published: [`docs/release.md`](docs/release.md).
 ## Dependencies
 
 A handful, each one listed with its licence, checked on the artefact itself, in
-[`docs/dependencies.md`](docs/dependencies.md): JMRTD and SCUBA (LGPL 2.1 or
+[`docs/dependencies.md`](docs/dependencies.md): JMRTD and SCUBA (LGPL 3 or
 later), BouncyCastle (MIT), OpenJPEG (BSD-2-Clause), Jetpack Compose, Material 3
 and AndroidX (Apache 2.0). There is no analytics, crash-reporting or advertising
 library under any pretext.
@@ -281,7 +281,7 @@ Sceau is free software under the GNU GPL, **version 3 only** (`GPL-3.0-only`):
 see [`LICENSE`](LICENSE). The logo and the application icon are under the same
 licence as the project.
 
-The libraries it uses keep their own licences (LGPL 2.1 or later, MIT,
+The libraries it uses keep their own licences (LGPL 3 or later, MIT,
 BSD-2-Clause, Apache 2.0), listed in [`docs/dependencies.md`](docs/dependencies.md).
 The embedded certificates and Master List are public data redistributed
 unmodified. Their sources are in [`docs/trust-store.md`](docs/trust-store.md).
