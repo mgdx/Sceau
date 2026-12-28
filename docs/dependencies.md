@@ -21,7 +21,7 @@ The licenses were verified on 2026-09-25 **on the artifacts themselves**, never 
 | Artifact | Version | License | Role | F-Droid |
 |---|---|---|---|---|
 | `org.jmrtd:jmrtd` | 0.8.11 | LGPL 3 or later (POM: `LGPL-3.0-or-later`; source headers: “version 3 of the License, or (at your option) any later version”); LGPL 2.1 or later up to 0.8.9 | PACE, BAC, secure messaging, LDS parsing (EF.COM, SOD, DG), CA, AA | yes, Maven Central, pure Java. 0.8.8 → 0.8.9 on 2026-11-07 (#2), 0.8.9 → 0.8.11 on 2026-12-28 (#6): source jars compared, D60 |
-| `net.sf.scuba:scuba-smartcards` | 0.1.2 | LGPL 3 or later (same); LGPL 2.1 or later up to 0.0.21 | APDU abstraction (`CardService`) used by JMRTD | yes, pure Java. 0.0.21 → 0.1.2 on 2026-12-28 (#6, D60) |
+| `net.sf.scuba:scuba-smartcards` | 0.1.2 | LGPL 3 or later (same); LGPL 2.1 or later up to 0.0.21. Exception: `CommandAPDU` and `ResponseAPDU`, taken from OpenJDK, are under GPL 2 only with the Classpath exception (source headers, already so in 0.0.21); the exception allows linking them with GPL-3.0-only code | APDU abstraction (`CardService`) used by JMRTD | yes, pure Java. 0.0.21 → 0.1.2 on 2026-12-28 (#6, D60) |
 | `org.bouncycastle:bcprov-jdk18on` | 1.87 | Bouncy Castle License (POM), MIT text (`META-INF/LICENSE.md` in the jar) | JCA provider: RSA, RSA-PSS, ECDSA, Brainpool curves, DH/ECDH, hashes | yes, pure Java |
 | `org.bouncycastle:bcpkix-jdk18on` | 1.87 | Bouncy Castle License (MIT) | X.509, CMS (SOD, Master Lists), chain building | yes, pure Java |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | 1.11.0 | Apache 2.0 | `suspend fun readAndVerify`, execution on `Dispatchers.IO` | yes |

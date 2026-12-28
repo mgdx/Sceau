@@ -7,6 +7,9 @@ SCUBA (scuba-smartcards, scuba-sc-android)
 Copyright (C) The SCUBA team
 GNU Lesser General Public License, version 3 or (at your option) any later version.
 https://scuba.sourceforge.net
+Two of its files, CommandAPDU and ResponseAPDU, come from OpenJDK:
+Copyright (c) 2005, 2006, Oracle and/or its affiliates. All rights reserved.
+GNU General Public License, version 2 only, with the "Classpath" exception (https://openjdk.org/legal/gplv2+ce.html).
 
 The full text of the GNU LGPL is available at https://www.gnu.org/licenses/lgpl.html. Sceau uses JMRTD and SCUBA unmodified; its complete source code, including the build that links them, is available under the GNU GPL at https://github.com/mgdx/Sceau.
 
