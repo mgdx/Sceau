@@ -106,7 +106,7 @@ class InvalidCertificateException(
 object TrustStores {
     /**
      * Maximum number of certificates in a Master List (audit V22, decision D22): more than three
-     * times the largest known real Master List (Sweden, 646 certificates; embedded BSI: 609).
+     * times the largest known real Master List (Sweden, 646 certificates; embedded BSI: 621).
      * Beyond that, the list is rejected with `TOO_MANY_CERTIFICATES`.
      */
     const val MAX_MASTER_LIST_CERTIFICATES = 2000

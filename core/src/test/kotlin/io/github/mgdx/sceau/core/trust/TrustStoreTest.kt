@@ -51,14 +51,14 @@ class TrustStoreTest {
         val info = store.embeddedMasterList
 
         assertNotNull(info)
-        assertEquals(Instant.parse("2026-10-01T09:50:52Z"), info!!.signingTime)
-        assertEquals(609, info.certificateCount)
+        assertEquals(Instant.parse("2026-12-03T09:19:33Z"), info!!.signingTime)
+        assertEquals(621, info.certificateCount)
         assertTrue(info.signerSubject.contains("CN=CSCA Master List Signer"))
         val embedded = store.anchors.filter { it.source == TrustSource.EMBEDDED_MASTER_LIST }
-        // 609 certificates, of which 3 are already provided by ANTS and 2 by the UK national
+        // 621 certificates, of which 3 are already provided by ANTS and 2 by the UK national
         // publication (GB 2026 and its link), which keep priority.
-        assertEquals(604, embedded.size)
-        assertEquals(614, store.anchors.size)
+        assertEquals(616, embedded.size)
+        assertEquals(626, store.anchors.size)
         // Greek residence permits (CSCAeRP-HELLAS 003 and its link): provided by the Master List
         // since the national files were removed (D48).
         val embeddedSha256 = embedded.map { it.sha256 }.toSet()

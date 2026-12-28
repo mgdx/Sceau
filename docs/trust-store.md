@@ -19,7 +19,7 @@ column. Do not change the order or the number of columns without adapting the te
 | `ants-csca-2020.der` | Passport (CSCA) | `C=FR, O=Gouv, CN=CSCA-FRANCE` | 2020-05-26 → 2035-08-26 | SHA-1 `32b98cdbd85255c07503bfd96049038b241bfffe` | `28df42a7a0ed1b20f994cc96999060619e095b09764159703438ec60b88ee856` |
 | `ants-csca-2025.der` | Passport (CSCA) | `C=FR, O=Gouv, CN=CSCA-FRANCE` | 2025-02-19 → 2040-05-19 | SHA-1 `59c8be053778295654ed32672a8045ef41405b44` | `d628b5100ddcbed8f3e5fa05e53b6b80bebb1e6264a12583319ef955c91d9349` |
 | `ants-csca-eid-2021.der` | e-ID, CNIe (CSCA) | `C=FR, O=Gouv, CN=eID-FRANCE` | 2021-02-15 → 2036-05-15 | SHA-256 `b33ea63b9be01082d98071a29111757c72257eba80d7205d21fa35436c29fe7c` | `b33ea63b9be01082d98071a29111757c72257eba80d7205d21fa35436c29fe7c` |
-| `de-bsi-master-list.ml` | CSCA Master List (BSI, Germany) | signer `C=DE, O=bund, OU=bsi, serialNumber=0039, CN=CSCA Master List Signer` | signed on 2026-10-01; signer valid 2024-10-17 → 2028-10-17 | none for the file (see “Embedded Master List”) | `2bc0f28b35d83f2fc2d1495b1c715add358dfb9ba343e9788bc27a19ced13a9f` |
+| `de-bsi-master-list.ml` | CSCA Master List (BSI, Germany) | signer `C=DE, O=bund, OU=bsi, serialNumber=0039, CN=CSCA Master List Signer` | signed on 2026-12-03; signer valid 2024-10-17 → 2028-10-17 | none for the file (see “Embedded Master List”) | `314405f53100cc903008e083428a0cba71c9339a515fbcf2199a386a554400c5` |
 | `gb-csca-2026.der` | GB passport (CSCA GBR_2026_Root) | `C=GB, O=UKKPA, CN=Country Signing Authority` | 2026-08-24 → 2042-12-24 | none | `737ce248b62d8b6dc1c9e3aaa8b937334406bac17bb37235c1c50281e6ad7edb` |
 | `gb-csca-link-2021-2026.der` | GB passport (link GBR_2021-2026, signed by GBR_2021) | `C=GB, O=UKKPA, CN=Country Signing Authority` | 2026-08-24 → 2038-01-17 | none | `81d9f6bf3026a04e6e3847808cf094e34f9473a92ff66eb86a975f4c42055b5d` |
 | `ge-csca-5.der` | GE travel documents (CSCA no. 5) | `C=GE, O=Ministry of Justice of Georgia, OU=Public Service Development Agency, CN=GEO Country Signing CA` | 2025-09-09 → 2040-12-04 | SHA-256 `2ef9e14c6155c315b8d7681168774a063e6fd2639f51f7d5c904ef862933c844` | `2ef9e14c6155c315b8d7681168774a063e6fd2639f51f7d5c904ef862933c844` |
@@ -45,7 +45,7 @@ they are copied without conversion and only renamed.
 | `ants-csca-2020.der` | `CSCA-FRANCE_2020.zip` | `CSCA-FRANCE_2020.crt`, fingerprint in `CSCA-FRANCE_2020_fingerprint.txt` | ANTS CSCA page | 2026-09-25 |
 | `ants-csca-2025.der` | `csca-france_2025.zip` | `CSCA-FRANCE_2025.crt`, fingerprint in `CSCA-FRANCE_2025_fingerprint.txt` | ANTS CSCA page | 2026-09-25 |
 | `ants-csca-eid-2021.der` | `Certificat_CSCA_PROD_EID.zip` | `eID-FRANCE.crt` (accompanied by an identical `eID-FRANCE.pem`), fingerprint in `Fingerprint_SHA256.txt` | ANTS CSCA e-ID page | 2026-09-25 |
-| `de-bsi-master-list.ml` | `GermanMasterList.zip` | `DE_ML_2026-10-01-11-50-52.ml`, redistributed unchanged | <https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/ElekAusweise/CSCA/GermanMasterList.html> | 2026-10-12 |
+| `de-bsi-master-list.ml` | `GermanMasterList.zip` | `DE_ML_2026-12-03-10-19-33.ml`, redistributed unchanged | <https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/ElekAusweise/CSCA/GermanMasterList.html> | 2026-12-28 |
 | `gb-csca-2026.der` | none (direct DER file) | <https://hmpo.gov.uk/csca/certificate/12fd5015-cf50-47b0-a1fb-ca1c3cc0f0ee> | <https://hmpo.gov.uk/csca> | 2026-09-29 |
 | `gb-csca-link-2021-2026.der` | none (direct DER file) | <https://hmpo.gov.uk/csca/certificate/3a083ccd-5e5d-4e7c-be90-bd4218e335af> | <https://hmpo.gov.uk/csca> | 2026-09-29 |
 | `ge-csca-5.der` | none (direct DER file) | <https://id.ge/en/pki/GEO-CSCA-5.crt> | <https://id.ge/en/tsp/csca/> | 2026-09-29 |
@@ -122,16 +122,17 @@ in der Informationstechnik). It is not the ICAO Master List cited by the SPEC (�
 hence the file name.
 
 - Page: <https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/ElekAusweise/CSCA/GermanMasterList.html>
-- Archive: <https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/ElekAusweise/CSCA/GermanMasterList.zip?__blob=publicationFile&v=112>,
-  observed SHA-256 of the archive `a0d2b448d8a2ef383c66991897c970ab2f0494173d33ef0d55195127dae08a6a`.
-- File: `DE_ML_2026-10-01-11-50-52.ml` extracted from the archive, 934,771 bytes, signed on
-  2026-10-01, redistributed **unchanged** and only renamed. The BSI does not publish a fingerprint
+- Archive: <https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/ElekAusweise/CSCA/GermanMasterList.zip?__blob=publicationFile&v=113>,
+  observed SHA-256 of the archive `b9954ed44ce57bdbef3312f22ee663b6f1f056ec706e53caabba7a59de626978`.
+- File: `DE_ML_2026-12-03-10-19-33.ml` extracted from the archive, 951,410 bytes, signed on
+  2026-12-03, redistributed **unchanged** and only renamed. The BSI does not publish a fingerprint
   for the file: integrity relies on the CMS signature and on the signer anchoring
   described below.
-- Contents: 609 CSCA certificates and link certificates from 117 issuers, all readable by
-  BouncyCastle, including 172 EC keys with explicit curve parameters and two negative
-  serial numbers. The 3 French certificates already provided by ANTS keep the `ANTS` source.
-- Downloaded on 2026-10-12.
+- Contents: 621 CSCA certificates and link certificates from 119 issuers, all readable by
+  BouncyCastle. EC keys with explicit curve parameters: 180; negative serial numbers: 4.
+  Certificates also embedded as single files, which keep their own source: 3 from ANTS,
+  2 from national publications.
+- Downloaded on 2026-12-28.
 
 The “Trust store” screen shows the signing date and age of this file, and warns from twelve
 months on that it may be outdated and that a newer list should be imported or Sceau updated
@@ -144,6 +145,7 @@ months on that it may be outdated and that a newer list should be imported or Sc
 | 2026-09-25 | `DE_ML_2026-05-28-08-28-45.ml` (archive `v=108`), SHA-256 `e036f8c989193b38cf19493bb2c957bfa2385b35a680bf03300515cad7526dd0` | First embedded Master List: 588 certificates, 112 issuers. |
 | 2026-10-06 | `DE_ML_2026-08-19-10-28-54.ml` (archive `v=109`), SHA-256 `b0dfa486ef25ab2d23f62af7214ace207444c384eb5b7f8edbaf9ab42f7831ea` | Re-verification for release 0.9. Same signer (serialNumber=0039), still issued by csca-germany 10-2024, whose pinned fingerprint is still the one published by the BSI. 608 certificates (+30, −10), 117 issuers (+5: AO, ID, KN, MZ, TG; none removed). Additions: AO, BY ×2, CL ×2, CO, GR ×2 (residence permits 003 and link, already embedded as a national publication), ID, IQ ×2, KN ×7, ME, MX ×2, MZ, RU ×2, SA ×2, TG, TJ, UZ ×2; all have `basicConstraints` cA=TRUE and `keyUsage` keyCertSign. Removals: ten CSCAs that expired between June and August 2026 (AT ×3, CZ ×2, GB 2010, QA, SG, TR ×2). No new certificate for DK or NO. |
 | 2026-10-12 | `DE_ML_2026-10-01-11-50-52.ml` (archive `v=112`), SHA-256 `2bc0f28b35d83f2fc2d1495b1c715add358dfb9ba343e9788bc27a19ced13a9f` | Checks before release 1.0.0. Same signer (serialNumber=0039), same pinned anchor. 609 certificates (+4, −3), 117 issuers (none added or removed). Additions: GB 2026 and its link GBR_2021-2026 (byte for byte the national files `gb-csca-2026.der` and `gb-csca-link-2021-2026.der`, which keep priority), HU ×2 (cross certificates `BMHCA-HUNGARY 1` and `OIFCA-HUNGARY 2`); all have `basicConstraints` cA=TRUE and `keyUsage` keyCertSign. Removals: three certificates that expired between August and September 2026 (BE `CSCAEC_BE_2`, IT link `Italian Country Signer CA`, LI `CSCA-LIECHTENSTEIN`). |
+| 2026-12-28 | `DE_ML_2026-12-03-10-19-33.ml` (archive `v=113`), SHA-256 `314405f53100cc903008e083428a0cba71c9339a515fbcf2199a386a554400c5` | 621 certificates (+18, −6), 119 issuers (+FJ, MV). Additions: CH ×2, EE ×2, FJ ×3, LB ×4, MV ×5, SM ×2; all have `basicConstraints` cA=TRUE and `keyUsage` keyCertSign. Removals: CH, GE, GR ×2, RO ×2; all had expired at the signing date. |
 
 Reuse terms set by the BSI: use, including commercial use, is permitted; no
 advertising use; nothing may suggest cooperation with the BSI or

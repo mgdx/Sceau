@@ -171,13 +171,13 @@ class MasterListTest {
         assertRejected("TOO_MANY_CERTIFICATES", rebuiltSignedData(certificates = DERSet(fillers.toTypedArray())))
     }
 
-    /** The real BSI Master List (609 certificates) is still accepted as an import, below the cap. */
+    /** The real BSI Master List (621 certificates) is still accepted as an import, below the cap. */
     @Test
     fun bsiMasterListIsAcceptedAsImport() {
         val bytes = checkNotNull(TrustStores::class.java.getResourceAsStream("/trust/de-bsi-master-list.ml")).use { it.readBytes() }
         val list = TrustStores.parseMasterList(bytes)
 
-        assertEquals(609, list.info.certificateCount)
+        assertEquals(621, list.info.certificateCount)
         assertTrue(list.info.certificateCount < TrustStores.MAX_MASTER_LIST_CERTIFICATES)
     }
 
