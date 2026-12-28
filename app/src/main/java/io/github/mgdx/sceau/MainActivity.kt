@@ -16,10 +16,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.mgdx.sceau.nfc.IsoDepTransport
 import io.github.mgdx.sceau.nfc.NfcAvailability
 import io.github.mgdx.sceau.nfc.nfcAvailabilityFlow
+import io.github.mgdx.sceau.session.ReadState
 import io.github.mgdx.sceau.session.SessionViewModel
 import io.github.mgdx.sceau.ui.SceauNavHost
 import io.github.mgdx.sceau.ui.common.secureForLifetime
 import io.github.mgdx.sceau.ui.theme.SceauTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -53,6 +56,20 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.RESUMED) {
                     nfcAvailabilityFlow().collect { if (it == NfcAvailability.ENABLED) enableReaderMode() }
+                }
+            }
+            // The request made on resume can be lost without any error: the NFC service ignores an app
+            // it still believes to be in the background. It is therefore repeated whenever a document
+            // is awaited, never during a read. Without effect if reader mode is already armed.
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    session.state.collectLatest { state ->
+                        if (state == ReadState.WaitingForCard) {
+                            // Leaves time to reopen a document already in place, which starts the read.
+                            delay(REARM_DELAY_MILLIS)
+                            enableReaderMode()
+                        }
+                    }
                 }
             }
         }
@@ -111,5 +128,8 @@ class MainActivity : ComponentActivity() {
          * tuned based on tests on real devices.
          */
         const val PRESENCE_CHECK_DELAY_MILLIS = 2_000
+
+        /** Delay between the start of the wait for a document and the repeated reader mode request. */
+        const val REARM_DELAY_MILLIS = 500L
     }
 }

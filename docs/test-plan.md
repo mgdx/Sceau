@@ -445,6 +445,25 @@ To get back to a first launch: `adb shell pm clear $PKG` (also deletes the impor
 
 ---
 
+### TP-42 Second document after going through recent apps
+
+- **Steps**:
+  1. Read an ID card with its CAN, then tap “Clear”.
+  2. Send the app to the background, then come back from the recent apps screen.
+  3. In the Passport tab, enter the MRZ of a passport kept away from the phone, tap “Read”, wait 2 s, then present the passport.
+  4. Tap “Clear”, enter the MRZ again and tap “Read” without presenting anything. On the reading screen, go through recent apps and back, then present the passport.
+- **Expected**: at steps 3 and 4, the reading starts as soon as the passport is presented.
+- **Result**: ☐ OK ☐ KO — Notes:
+
+### TP-43 Document already against the phone
+
+- **Steps**:
+  1. Lay the phone on the passport on the home screen, enter the MRZ, then tap “Read” without moving anything.
+  2. Do it again with a wrong expiry date; on the error, tap “Try again” without moving anything.
+  3. Lay the phone on the passport on the home screen, remove it, enter the MRZ and tap “Read”; present the passport after 5 s.
+- **Expected**: step 1: the reading starts by itself. Step 2: a new attempt starts by itself and ends in the same error. Step 3: no error while waiting, then the reading starts when the passport is presented.
+- **Result**: ☐ OK ☐ KO — Notes:
+
 ## Summary
 
 | Case | Title | Result |
@@ -490,5 +509,7 @@ To get back to a first launch: `adb shell pm clear $PKG` (also deletes the impor
 | TP-39 | CNIe with the signed release APK | |
 | TP-40 | NFC turned off then back on from Quick Settings | |
 | TP-41 | PACE-CAM on CNIe | |
+| TP-42 | Second document after going through recent apps | |
+| TP-43 | Document already against the phone | |
 
 Device: ………… Android: ………… Sceau version: ………… Date: ………… Tester: …………
